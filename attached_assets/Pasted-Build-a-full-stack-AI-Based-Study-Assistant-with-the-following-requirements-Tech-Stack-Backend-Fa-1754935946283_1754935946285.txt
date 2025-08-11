@@ -1,0 +1,123 @@
+Build a full-stack AI-Based Study Assistant with the following requirements:
+
+Tech Stack
+Backend: FastAPI (Python)
+
+Frontend: HTML, CSS, JavaScript (Vanilla or React.js — your choice), responsive UI, modern clean design.
+
+Database: PostgreSQL or MongoDB (for storing user data, notes, schedules, mind maps, etc.).
+
+AI Models:
+
+Use OpenAI GPT API / Llama / other LLM for natural language tasks.
+
+Use pytesseract or similar OCR library for handwriting recognition.
+
+Use vector database (FAISS or Pinecone) for semantic search and contextual Q&A.
+
+Core Features
+Document & Notes Understanding
+
+Upload PDFs, PPTs, Word docs, images, or handwritten notes.
+
+AI extracts summaries and key points.
+
+Context-based Q&A from uploaded content.
+
+Smart Q&A Chat
+
+Interactive AI chat retaining session context.
+
+Handles multiple subjects & provides clear explanations.
+
+Flashcard Generation
+
+Auto-create flashcards from uploaded material.
+
+Spaced repetition learning mode.
+
+Personalized Study Plans
+
+Input deadlines & subjects → AI generates study schedules.
+
+Auto-adjust plans based on user progress.
+
+Concept Explanation with Examples
+
+Multiple complexity levels: beginner, intermediate, advanced.
+
+Include real-life examples & analogies.
+
+Advanced Features
+AI Note Enhancement
+
+Improve uploaded notes with diagrams, highlighted keywords, and structured formatting.
+
+OCR (Handwriting Recognition)
+
+Capture handwritten notes via image upload.
+
+AI converts them into digital, editable text.
+
+AI-Generated Mind Maps
+
+Generate visual mind maps for any concept.
+
+Interactive nodes for exploring subtopics.
+
+Multiple Subject AI Tutors
+
+Specialized modes for Math, Science, Language, and Coding.
+
+Tailored explanations & examples for each subject.
+
+Bonus Features
+Exam Mode
+
+AI generates timed practice tests.
+
+Scales difficulty dynamically based on answers.
+
+Offline Mode
+
+Select topics to download with summaries, flashcards, and quizzes for offline access.
+
+UI/UX Requirements
+Minimal, distraction-free design.
+
+Dashboard showing:
+
+Study plan progress
+
+Quick access to notes, flashcards, mind maps
+
+AI chat window
+
+Mind map editor with drag-and-drop nodes.
+
+Color theme: calm tones for focus (light/dark mode toggle).
+
+Mobile & desktop compatibility.
+
+Functional Flow
+User Uploads/Inputs → Notes, documents, or voice.
+
+AI Processing → Summarization, flashcards, mind maps, enhancement.
+
+Learning Modes → Q&A, flashcards, mind map navigation, quizzes.
+
+Progress Tracking → Study plan status, weak topics, exam readiness.
+
+Offline Access → Cached learning materials for no-internet mode.
+
+Integration Notes
+Use JWT authentication for user accounts.
+
+Store vector embeddings for semantic search.
+
+Ensure modular backend for easy feature expansion.
+
+Optimize for low-latency AI responses.
+
+Provide API documentation for all features.
+
