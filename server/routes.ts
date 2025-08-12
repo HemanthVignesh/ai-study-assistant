@@ -11,6 +11,10 @@ import {
   summarizeText, generateFlashcards, explainConcept, 
   createStudyPlan, chatWithAI, generateMindMapData 
 } from "./services/openai";
+import { 
+  analyzeImage, generateFlashcardsFromImage, 
+  explainConcept as geminiExplainConcept, generateStudyPlan as geminiGenerateStudyPlan 
+} from "./services/gemini";
 import path from 'path';
 
 export async function registerRoutes(app: Express): Promise<Server> {
@@ -43,6 +47,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.updateDocument(document.id, { summary: summaryResult.summary });
         } catch (error) {
           console.error("Failed to generate summary:", error);
+        }
+      }
+
+      // Enhanced image analysis with Gemini for image files
+      if (req.file.mimetype.startsWith('image/')) {
+        try {
+          const imageAnalysis = await analyzeImage(req.file.path);
+          await storage.updateDocument(document.id, { 
+            summary: imageAnalysis 
+          });
+        } catch (error) {
+          console.error("Failed to analyze image:", error);
         }
       }
 
@@ -92,23 +108,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = "user1"; // TODO: Get from authentication
       
       const document = await storage.getDocument(documentId);
-      if (!document || !document.extractedText) {
-        return res.status(400).json({ message: "Document not found or has no text content" });
+      if (!document) {
+        return res.status(400).json({ message: "Document not found" });
       }
 
-      const flashcardsResult = await generateFlashcards(document.extractedText, subject);
+      let flashcardsResult;
       const createdFlashcards = [];
 
-      for (const flashcardData of flashcardsResult.flashcards) {
-        const flashcard = await storage.createFlashcard({
-          userId,
-          documentId,
-          subject,
-          front: flashcardData.front,
-          back: flashcardData.back,
-          difficulty: flashcardData.difficulty,
-        });
-        createdFlashcards.push(flashcard);
+      // Use Gemini for image-based flashcard generation
+      if (document.fileType?.startsWith('image/')) {
+        const documentPath = path.join(process.cwd(), 'uploads', document.filename);
+        const geminiFlashcards = await generateFlashcardsFromImage(documentPath);
+        
+        for (const flashcardData of geminiFlashcards) {
+          const flashcard = await storage.createFlashcard({
+            userId,
+            documentId,
+            subject,
+            front: flashcardData.question,
+            back: flashcardData.answer,
+            difficulty: 3,
+          });
+          createdFlashcards.push(flashcard);
+        }
+      } else if (document.extractedText) {
+        // Use OpenAI for text-based flashcard generation
+        flashcardsResult = await generateFlashcards(document.extractedText, subject);
+        
+        for (const flashcardData of flashcardsResult.flashcards) {
+          const flashcard = await storage.createFlashcard({
+            userId,
+            documentId,
+            subject,
+            front: flashcardData.front,
+            back: flashcardData.back,
+            difficulty: flashcardData.difficulty,
+          });
+          createdFlashcards.push(flashcard);
+        }
+      } else {
+        return res.status(400).json({ message: "Document has no processable content" });
       }
 
       // Log activity
@@ -343,6 +382,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const limit = parseInt(req.query.limit as string) || 10;
       const activities = await storage.getActivitiesByUserId(userId, limit);
       res.json(activities);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  // Enhanced AI Features with Gemini
+  app.post("/api/ai/explain-concept", async (req, res) => {
+    try {
+      const { concept, level = 'intermediate' } = req.body;
+      const userId = "user1"; // TODO: Get from authentication
+      
+      const explanation = await geminiExplainConcept(concept, level);
+      
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: "chat",
+        description: `Explained concept: ${concept} (${level} level)`,
+        relatedId: null,
+      });
+
+      res.json({ explanation });
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.post("/api/ai/analyze-image", async (req, res) => {
+    try {
+      const { documentId } = req.body;
+      const userId = "user1"; // TODO: Get from authentication
+      
+      const document = await storage.getDocument(documentId);
+      if (!document || !document.fileType?.startsWith('image/')) {
+        return res.status(400).json({ message: "Document not found or is not an image" });
+      }
+
+      const documentPath = path.join(process.cwd(), 'uploads', document.filename);
+      const analysis = await analyzeImage(documentPath);
+      
+      // Log activity
+      await storage.createActivity({
+        userId,
+        type: "upload",
+        description: `Analyzed image: ${document.originalName}`,
+        relatedId: documentId,
+      });
+
+      res.json({ analysis });
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.post("/api/ai/generate-study-plan", async (req, res) => {
+    try {
+      const { subject, duration, goals } = req.body;
+      const userId = "user1"; // TODO: Get from authentication
+      
+      const planData = await geminiGenerateStudyPlan(subject, duration, goals);
+      
+      if (planData) {
+        const studyPlan = await storage.createStudyPlan({
+          userId,
+          title: planData.title,
+          subject: planData.subject,
+          deadline: new Date(Date.now() + (parseInt(duration) * 24 * 60 * 60 * 1000)), // Convert days to date
+          schedule: planData.schedule,
+        });
+
+        // Log activity
+        await storage.createActivity({
+          userId,
+          type: "study-plan",
+          description: `Generated AI study plan: ${planData.title}`,
+          relatedId: studyPlan.id,
+        });
+
+        res.json(studyPlan);
+      } else {
+        res.status(500).json({ message: "Failed to generate study plan" });
+      }
     } catch (error) {
       res.status(500).json({ message: (error as Error).message });
     }
