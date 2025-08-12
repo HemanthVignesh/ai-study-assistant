@@ -55,9 +55,9 @@ export function Sidebar() {
             const isActive = location === item.href || (location === "/" && item.href === "/dashboard");
             return (
               <Link key={item.name} href={item.href}>
-                <a 
+                <div 
                   className={cn(
-                    "flex items-center space-x-3 p-3 rounded-lg font-medium transition-colors",
+                    "flex items-center space-x-3 p-3 rounded-lg font-medium transition-colors cursor-pointer",
                     isActive 
                       ? "bg-primary-50 dark:bg-primary-900/20 text-primary-700 dark:text-primary-300" 
                       : "hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
@@ -66,7 +66,7 @@ export function Sidebar() {
                 >
                   <i className={`${item.icon} w-5`}></i>
                   <span>{item.name}</span>
-                </a>
+                </div>
               </Link>
             );
           })}
