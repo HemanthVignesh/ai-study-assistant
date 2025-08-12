@@ -2,7 +2,7 @@
 
 ## Overview
 
-ABSAaa is an AI-Based Study Assistant designed to help students upload documents, create flashcards, generate personalized study plans, and interact with AI for enhanced learning experiences. The application supports document processing with OCR capabilities, automated content summarization, spaced repetition learning, and visual concept mapping.
+ABSA is an AI-Based Study Assistant designed to help students upload documents, create flashcards, generate personalized study plans, and interact with AI for enhanced learning experiences. The application supports document processing with OCR capabilities, automated content summarization, spaced repetition learning, and visual concept mapping.
 
 ## User Preferences
 

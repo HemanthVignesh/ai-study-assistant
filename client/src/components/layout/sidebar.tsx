@@ -43,7 +43,7 @@ export function Sidebar() {
               <i className="fas fa-brain text-white text-lg"></i>
             </div>
             <div>
-              <h2 className="font-bold text-gray-800 dark:text-white">ABSAaa</h2>
+              <h2 className="font-bold text-gray-800 dark:text-white">ABSA</h2>
               <p className="text-sm text-gray-500 dark:text-gray-400">Study Assistant</p>
             </div>
           </div>
