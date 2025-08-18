@@ -5,14 +5,23 @@ import { GoogleGenAI } from "@google/genai";
 const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY || "" });
 
 export async function summarizeArticle(text: string): Promise<string> {
-    const prompt = `Please summarize the following text concisely while maintaining key points:\n\n${text}`;
+    try {
+        if (!process.env.GEMINI_API_KEY) {
+            return "AI summarization service is currently unavailable. Please try again later.";
+        }
 
-    const response = await ai.models.generateContent({
-        model: "gemini-2.5-flash",
-        contents: prompt,
-    });
+        const prompt = `Please summarize the following text concisely while maintaining key points:\n\n${text}`;
 
-    return response.text || "Something went wrong";
+        const response = await ai.models.generateContent({
+            model: "gemini-2.5-flash",
+            contents: prompt,
+        });
+
+        return response.text || "Something went wrong";
+    } catch (error) {
+        console.error("Gemini API Error:", error);
+        return "Unable to generate summary at this time. Please try again later.";
+    }
 }
 
 export interface Sentiment {
@@ -133,15 +142,19 @@ Respond with JSON in this format:
 }
 
 export async function explainConcept(concept: string, level: 'beginner' | 'intermediate' | 'advanced' = 'intermediate'): Promise<string> {
-    const levelPrompts = {
-        beginner: "Explain this concept in simple terms that a beginner can understand. Use analogies and examples.",
-        intermediate: "Provide a detailed explanation suitable for someone with some background knowledge.",
-        advanced: "Give an in-depth explanation with technical details and nuanced aspects."
-    };
-
-    const prompt = `${levelPrompts[level]} Concept to explain: ${concept}`;
-
     try {
+        if (!process.env.GEMINI_API_KEY) {
+            return "AI explanation service is currently unavailable. Please try again later.";
+        }
+
+        const levelPrompts = {
+            beginner: "Explain this concept in simple terms that a beginner can understand. Use analogies and examples.",
+            intermediate: "Provide a detailed explanation suitable for someone with some background knowledge.",
+            advanced: "Give an in-depth explanation with technical details and nuanced aspects."
+        };
+
+        const prompt = `${levelPrompts[level]} Concept to explain: ${concept}`;
+
         const response = await ai.models.generateContent({
             model: "gemini-2.5-flash",
             contents: prompt,
@@ -149,7 +162,8 @@ export async function explainConcept(concept: string, level: 'beginner' | 'inter
 
         return response.text || "Unable to explain concept at this time.";
     } catch (error) {
-        throw new Error(`Failed to explain concept: ${error}`);
+        console.error("Gemini API Error:", error);
+        return "Unable to explain concept at this time. Please try again later.";
     }
 }
 

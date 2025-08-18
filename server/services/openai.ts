@@ -38,6 +38,14 @@ export interface StudyPlanResponse {
 
 export async function summarizeText(text: string): Promise<SummarizeResponse> {
   try {
+    if (!process.env.OPENAI_API_KEY) {
+      return {
+        summary: "AI summarization service is currently unavailable. Please try again later.",
+        keyPoints: ["Service unavailable"],
+        concepts: [],
+      };
+    }
+
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
@@ -60,12 +68,21 @@ export async function summarizeText(text: string): Promise<SummarizeResponse> {
       concepts: result.concepts || [],
     };
   } catch (error) {
-    throw new Error("Failed to summarize text: " + (error as Error).message);
+    console.error("OpenAI API Error:", error);
+    return {
+      summary: "Unable to generate summary at this time. Please try again later.",
+      keyPoints: ["Technical error occurred"],
+      concepts: [],
+    };
   }
 }
 
 export async function generateFlashcards(text: string, subject: string): Promise<FlashcardResponse> {
   try {
+    if (!process.env.OPENAI_API_KEY) {
+      return { flashcards: [] };
+    }
+
     const response = await openai.chat.completions.create({
       model: "gpt-4o",
       messages: [
@@ -86,7 +103,8 @@ export async function generateFlashcards(text: string, subject: string): Promise
       flashcards: result.flashcards || [],
     };
   } catch (error) {
-    throw new Error("Failed to generate flashcards: " + (error as Error).message);
+    console.error("OpenAI API Error:", error);
+    return { flashcards: [] };
   }
 }
 
@@ -150,6 +168,11 @@ export async function createStudyPlan(subjects: string[], deadline: Date, curren
 
 export async function chatWithAI(messages: Array<{ role: 'user' | 'assistant'; content: string }>, context?: string): Promise<string> {
   try {
+    // Check if API key is available
+    if (!process.env.OPENAI_API_KEY) {
+      return "I'm sorry, but I'm currently unable to respond as the AI service is not configured. Please try again later or contact support for assistance.";
+    }
+
     const systemMessage = context 
       ? `You are an AI study assistant. Use this context to help answer questions: ${context}`
       : "You are an AI study assistant. Help students learn by providing clear explanations, examples, and guidance.";
@@ -164,7 +187,8 @@ export async function chatWithAI(messages: Array<{ role: 'user' | 'assistant'; c
 
     return response.choices[0].message.content!;
   } catch (error) {
-    throw new Error("Failed to chat with AI: " + (error as Error).message);
+    console.error("OpenAI API Error:", error);
+    return "I'm experiencing some technical difficulties right now. Please try asking your question again, or I can help you with other study features like flashcards and document management.";
   }
 }
 
