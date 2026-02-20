@@ -9,6 +9,7 @@ channel = "stable-24_05"
 deploymentTarget = "autoscale"
 build = ["npm", "run", "build"]
 run = ["npm", "run", "start"]
+publicDir = "dist/public"
 
 [[ports]]
 localPort = 5000
@@ -39,4 +40,4 @@ args = "npm run dev"
 waitForPort = 5000
 
 [agent]
-integrations = ["javascript_gemini==1.0.0", "javascript_openai==1.0.0", "javascript_database==1.0.0"]
+integrations = ["javascript_gemini:1.0.0", "javascript_openai:1.0.0", "javascript_database:1.0.0"]
