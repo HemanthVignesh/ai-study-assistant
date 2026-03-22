@@ -1,0 +1,736 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ABSAaa - AI-Based Study Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#EEF2FF',
+                            100: '#E0E7FF',
+                            500: '#6366F1',
+                            600: '#4F46E5',
+                            700: '#4338CA',
+                            900: '#312E81'
+                        },
+                        secondary: {
+                            500: '#8B5CF6',
+                            600: '#7C3AED',
+                            700: '#6D28D9'
+                        },
+                        accent: {
+                            500: '#10B981',
+                            600: '#059669'
+                        }
+                    },
+                    fontFamily: {
+                        'sans': ['Inter', 'system-ui', 'sans-serif']
+                    },
+                    animation: {
+                        'bounce-slow': 'bounce 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out'
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes logoFloat {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+        }
+        .logo-animation {
+            animation: logoFloat 3s ease-in-out infinite;
+        }
+        .glass-effect {
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.1);
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-primary-50 to-purple-50 min-h-screen font-sans">
+
+    <!-- @COMPONENT: StartupScreen -->
+    <div id="startupScreen" class="fixed inset-0 bg-gradient-to-br from-primary-600 to-secondary-600 flex items-center justify-center z-50 transition-opacity duration-1000">
+        <div class="text-center text-white">
+            <!-- Animated Logo -->
+            <div class="logo-animation mb-8">
+                <div class="w-24 h-24 mx-auto bg-white/20 rounded-full flex items-center justify-center backdrop-blur-sm border border-white/30">
+                    <i class="fas fa-brain text-4xl text-white"></i>
+                </div>
+            </div>
+            
+            <h1 class="text-4xl font-bold mb-4 animate-pulse-slow">ABSAaa</h1>
+            <p class="text-xl opacity-90 mb-8">AI-Based Study Assistant</p>
+            
+            <!-- Loading Animation -->
+            <div class="flex justify-center space-x-2">
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce"></div>
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.1s"></div>
+                <div class="w-3 h-3 bg-white rounded-full animate-bounce" style="animation-delay: 0.2s"></div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: StartupScreen -->
+
+    <!-- @COMPONENT: MainApp -->
+    <div id="mainApp" class="opacity-0 transition-opacity duration-1000">
+        
+        <!-- @COMPONENT: Sidebar -->
+        <div class="fixed left-0 top-0 h-full w-64 bg-white/80 backdrop-blur-lg border-r border-gray-200 shadow-lg z-40 transform -translate-x-full lg:translate-x-0 transition-transform duration-300" id="sidebar">
+            <!-- Logo Section -->
+            <div class="p-6 border-b border-gray-200">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-primary-500 rounded-lg flex items-center justify-center">
+                        <i class="fas fa-brain text-white text-lg"></i>
+                    </div>
+                    <div>
+                        <h2 class="font-bold text-gray-800">ABSAaa</h2>
+                        <p class="text-sm text-gray-500">Study Assistant</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Menu -->
+            <nav class="p-4 space-y-2">
+                <a href="#dashboard" class="flex items-center space-x-3 p-3 rounded-lg bg-primary-50 text-primary-700 font-medium">
+                    <i class="fas fa-home w-5"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#upload" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700">
+                    <i class="fas fa-upload w-5"></i>
+                    <span>Upload Documents</span>
+                </a>
+                <a href="#chat" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700">
+                    <i class="fas fa-comments w-5"></i>
+                    <span>AI Chat</span>
+                </a>
+                <a href="#flashcards" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700">
+                    <i class="fas fa-layer-group w-5"></i>
+                    <span>Flashcards</span>
+                </a>
+                <a href="#study-plan" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700">
+                    <i class="fas fa-calendar-alt w-5"></i>
+                    <span>Study Plans</span>
+                </a>
+                <a href="#mind-maps" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700">
+                    <i class="fas fa-project-diagram w-5"></i>
+                    <span>Mind Maps</span>
+                </a>
+                <a href="#progress" class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700">
+                    <i class="fas fa-chart-line w-5"></i>
+                    <span>Progress</span>
+                </a>
+            </nav>
+
+            <!-- Settings & Theme Toggle -->
+            <div class="absolute bottom-4 left-4 right-4 space-y-2">
+                <button class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700 w-full" id="themeToggle">
+                    <i class="fas fa-moon w-5"></i>
+                    <span>Dark Mode</span>
+                </button>
+                <button class="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 text-gray-700 w-full">
+                    <i class="fas fa-cog w-5"></i>
+                    <span>Settings</span>
+                </button>
+            </div>
+        </div>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: Header -->
+        <header class="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-white/80 backdrop-blur-lg border-b border-gray-200 z-30">
+            <div class="flex items-center justify-between h-full px-6">
+                <div class="flex items-center space-x-4">
+                    <button class="lg:hidden text-gray-600" id="menuToggle">
+                        <i class="fas fa-bars text-xl"></i>
+                    </button>
+                    <h1 class="text-xl font-semibold text-gray-800">Dashboard</h1>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <!-- Search Bar -->
+                    <div class="relative hidden md:block">
+                        <input type="text" placeholder="Search notes, topics..." class="pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent w-64">
+                        <i class="fas fa-search absolute left-3 top-3 text-gray-400"></i>
+                    </div>
+                    
+                    <!-- Notifications -->
+                    <button class="relative p-2 text-gray-600 hover:bg-gray-100 rounded-lg">
+                        <i class="fas fa-bell text-lg"></i>
+                        <span class="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">3</span>
+                    </button>
+                    
+                    <!-- Profile -->
+                    <div class="flex items-center space-x-3">
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=32&h=32" alt="Profile" class="w-8 h-8 rounded-full">
+                        <span class="hidden md:block text-sm font-medium text-gray-700">Alex Johnson</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+        <!-- @END_COMPONENT: Header -->
+
+        <!-- @COMPONENT: MainContent -->
+        <main class="lg:ml-64 pt-16 p-6">
+            
+            <!-- Dashboard Overview -->
+            <div class="mb-8">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <!-- Study Progress Card -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-primary-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-chart-line text-primary-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-accent-600">+12%</span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-600 mb-1">Study Progress</h3>
+                        <p class="text-2xl font-bold text-gray-900">78%</p>
+                    </div>
+
+                    <!-- Active Sessions -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-secondary-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-clock text-secondary-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-accent-600">Active</span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-600 mb-1">Study Time Today</h3>
+                        <p class="text-2xl font-bold text-gray-900">2h 34m</p>
+                    </div>
+
+                    <!-- Flashcards Due -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-layer-group text-orange-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-orange-600">Due</span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-600 mb-1">Flashcards Due</h3>
+                        <p class="text-2xl font-bold text-gray-900">23</p>
+                    </div>
+
+                    <!-- AI Interactions -->
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+                        <div class="flex items-center justify-between mb-4">
+                            <div class="w-12 h-12 bg-emerald-100 rounded-lg flex items-center justify-center">
+                                <i class="fas fa-robot text-emerald-600 text-xl"></i>
+                            </div>
+                            <span class="text-sm font-medium text-emerald-600">+5</span>
+                        </div>
+                        <h3 class="text-sm font-medium text-gray-600 mb-1">AI Interactions</h3>
+                        <p class="text-2xl font-bold text-gray-900">147</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                
+                <!-- Upload Section -->
+                <div class="lg:col-span-2">
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                        <h2 class="text-lg font-semibold text-gray-900 mb-4">Quick Upload</h2>
+                        
+                        <!-- Drag and Drop Area -->
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-primary-400 transition-colors cursor-pointer" data-mock="true">
+                            <div class="mb-4">
+                                <i class="fas fa-cloud-upload-alt text-4xl text-gray-400"></i>
+                            </div>
+                            <h3 class="text-lg font-medium text-gray-700 mb-2">Drop files here or click to upload</h3>
+                            <p class="text-sm text-gray-500 mb-4">Support PDF, DOCX, PPT, Images (JPG, PNG)</p>
+                            
+                            <div class="flex justify-center space-x-4">
+                                <button class="bg-primary-500 text-white px-4 py-2 rounded-lg hover:bg-primary-600 transition-colors">
+                                    <i class="fas fa-file-pdf mr-2"></i>
+                                    Upload PDF
+                                </button>
+                                <button class="bg-secondary-500 text-white px-4 py-2 rounded-lg hover:bg-secondary-600 transition-colors">
+                                    <i class="fas fa-camera mr-2"></i>
+                                    OCR Scan
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Uploads -->
+                        <div class="mt-6">
+                            <h3 class="font-medium text-gray-700 mb-3">Recent Uploads</h3>
+                            <div class="space-y-2">
+                                <!-- @MAP: recentFiles.map(file => ( -->
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fas fa-file-pdf text-red-500"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">Physics_Chapter_5.pdf</p>
+                                            <p class="text-xs text-gray-500">2 hours ago</p>
+                                        </div>
+                                    </div>
+                                    <button class="text-primary-500 hover:text-primary-700">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                                <!-- @END_MAP )) -->
+                                
+                                <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg" data-mock="true">
+                                    <div class="flex items-center space-x-3">
+                                        <i class="fas fa-image text-blue-500"></i>
+                                        <div>
+                                            <p class="text-sm font-medium text-gray-700">Math_Notes_Handwritten.jpg</p>
+                                            <p class="text-xs text-gray-500">1 day ago</p>
+                                        </div>
+                                    </div>
+                                    <button class="text-primary-500 hover:text-primary-700">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Chat Panel -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h2 class="text-lg font-semibold text-gray-900">AI Assistant</h2>
+                        <button class="text-gray-400 hover:text-gray-600">
+                            <i class="fas fa-expand-alt"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- Chat Messages -->
+                    <div class="h-64 overflow-y-auto mb-4 space-y-3" data-mock="true">
+                        <!-- AI Message -->
+                        <div class="flex space-x-2">
+                            <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <div class="bg-gray-100 rounded-lg p-3 max-w-xs">
+                                <p class="text-sm text-gray-700">Hello! I'm ready to help you study. Upload a document or ask me anything!</p>
+                            </div>
+                        </div>
+                        
+                        <!-- User Message -->
+                        <div class="flex justify-end">
+                            <div class="bg-primary-500 text-white rounded-lg p-3 max-w-xs">
+                                <p class="text-sm">Can you explain photosynthesis in simple terms?</p>
+                            </div>
+                        </div>
+                        
+                        <!-- AI Response -->
+                        <div class="flex space-x-2">
+                            <div class="w-8 h-8 bg-primary-500 rounded-full flex items-center justify-center flex-shrink-0">
+                                <i class="fas fa-robot text-white text-sm"></i>
+                            </div>
+                            <div class="bg-gray-100 rounded-lg p-3 max-w-xs">
+                                <p class="text-sm text-gray-700">Photosynthesis is like cooking for plants! They use sunlight, water, and CO2 to make their own food (glucose) and release oxygen. Think of leaves as tiny solar-powered kitchens! 🌱</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Chat Input -->
+                    <div class="flex space-x-2">
+                        <input type="text" placeholder="Ask me anything..." class="flex-1 border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm">
+                        <button class="bg-primary-500 text-white p-2 rounded-lg hover:bg-primary-600 transition-colors">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Study Tools Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                
+                <!-- Flashcards Tool -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-orange-400 to-pink-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fas fa-layer-group text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-orange-100 text-orange-800 px-2 py-1 rounded-full">23 Due</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Flashcards</h3>
+                    <p class="text-sm text-gray-600 mb-4">Review and create flashcards from your notes</p>
+                    
+                    <!-- Mini flashcard preview -->
+                    <div class="bg-gradient-to-r from-orange-50 to-pink-50 rounded-lg p-3 mb-4" data-mock="true">
+                        <p class="text-xs font-medium text-gray-700">Physics - Chapter 5</p>
+                        <p class="text-sm text-gray-600 mt-1">What is Newton's first law?</p>
+                    </div>
+                    
+                    <button class="w-full bg-orange-500 text-white py-2 rounded-lg hover:bg-orange-600 transition-colors">
+                        <i class="fas fa-play mr-2"></i>
+                        Start Review
+                    </button>
+                </div>
+
+                <!-- Study Plan Tool -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-blue-400 to-cyan-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fas fa-calendar-alt text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded-full">On Track</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Study Plans</h3>
+                    <p class="text-sm text-gray-600 mb-4">AI-generated personalized study schedules</p>
+                    
+                    <!-- Progress bar -->
+                    <div class="mb-4">
+                        <div class="flex justify-between text-xs text-gray-600 mb-1">
+                            <span>This Week</span>
+                            <span>78%</span>
+                        </div>
+                        <div class="w-full bg-gray-200 rounded-full h-2">
+                            <div class="bg-gradient-to-r from-blue-400 to-cyan-500 h-2 rounded-full" style="width: 78%"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full bg-blue-500 text-white py-2 rounded-lg hover:bg-blue-600 transition-colors">
+                        <i class="fas fa-calendar-plus mr-2"></i>
+                        View Plans
+                    </button>
+                </div>
+
+                <!-- Mind Maps Tool -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow cursor-pointer group">
+                    <div class="flex items-center justify-between mb-4">
+                        <div class="w-12 h-12 bg-gradient-to-br from-purple-400 to-indigo-500 rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform">
+                            <i class="fas fa-project-diagram text-white text-xl"></i>
+                        </div>
+                        <span class="text-xs bg-purple-100 text-purple-800 px-2 py-1 rounded-full">5 Maps</span>
+                    </div>
+                    <h3 class="text-lg font-semibold text-gray-900 mb-2">Mind Maps</h3>
+                    <p class="text-sm text-gray-600 mb-4">Visual concept mapping and connections</p>
+                    
+                    <!-- Mini mind map preview -->
+                    <div class="bg-gradient-to-r from-purple-50 to-indigo-50 rounded-lg p-3 mb-4 relative overflow-hidden" data-mock="true">
+                        <div class="flex items-center justify-center space-x-2">
+                            <div class="w-3 h-3 bg-purple-400 rounded-full"></div>
+                            <div class="w-px h-4 bg-purple-300"></div>
+                            <div class="w-2 h-2 bg-indigo-400 rounded-full"></div>
+                            <div class="w-2 h-2 bg-purple-300 rounded-full"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full bg-purple-500 text-white py-2 rounded-lg hover:bg-purple-600 transition-colors">
+                        <i class="fas fa-plus mr-2"></i>
+                        Create Map
+                    </button>
+                </div>
+            </div>
+
+            <!-- Recent Activity and Progress -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Recent Activity -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Recent Activity</h2>
+                    
+                    <div class="space-y-4" data-mock="true">
+                        <!-- @MAP: activities.map(activity => ( -->
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-primary-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-file-upload text-primary-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Uploaded Physics Chapter 5</p>
+                                <p class="text-xs text-gray-500">2 hours ago</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <!-- @END_MAP )) -->
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-layer-group text-orange-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Completed 15 flashcards</p>
+                                <p class="text-xs text-gray-500">4 hours ago</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-project-diagram text-purple-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">Created Biology mind map</p>
+                                <p class="text-xs text-gray-500">1 day ago</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="flex items-center space-x-4">
+                            <div class="w-10 h-10 bg-emerald-100 rounded-full flex items-center justify-center">
+                                <i class="fas fa-comments text-emerald-600"></i>
+                            </div>
+                            <div class="flex-1">
+                                <p class="text-sm font-medium text-gray-900">AI Chat session - 25 messages</p>
+                                <p class="text-xs text-gray-500">2 days ago</p>
+                            </div>
+                            <button class="text-gray-400 hover:text-gray-600">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-4 text-primary-600 hover:text-primary-700 font-medium text-sm">
+                        View All Activity
+                    </button>
+                </div>
+
+                <!-- Subject Progress -->
+                <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+                    <h2 class="text-lg font-semibold text-gray-900 mb-4">Subject Progress</h2>
+                    
+                    <div class="space-y-4" data-mock="true">
+                        <!-- Physics -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-atom text-blue-600 text-sm"></i>
+                                    </div>
+                                    <span class="font-medium text-gray-900">Physics</span>
+                                </div>
+                                <span class="text-sm font-medium text-gray-600">85%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-blue-400 to-blue-600 h-2 rounded-full" style="width: 85%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Mathematics -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-calculator text-green-600 text-sm"></i>
+                                    </div>
+                                    <span class="font-medium text-gray-900">Mathematics</span>
+                                </div>
+                                <span class="text-sm font-medium text-gray-600">72%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-green-400 to-green-600 h-2 rounded-full" style="width: 72%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Biology -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-emerald-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-dna text-emerald-600 text-sm"></i>
+                                    </div>
+                                    <span class="font-medium text-gray-900">Biology</span>
+                                </div>
+                                <span class="text-sm font-medium text-gray-600">68%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-emerald-400 to-emerald-600 h-2 rounded-full" style="width: 68%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Chemistry -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <div class="flex items-center space-x-3">
+                                    <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                                        <i class="fas fa-flask text-purple-600 text-sm"></i>
+                                    </div>
+                                    <span class="font-medium text-gray-900">Chemistry</span>
+                                </div>
+                                <span class="text-sm font-medium text-gray-600">91%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-gradient-to-r from-purple-400 to-purple-600 h-2 rounded-full" style="width: 91%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button class="w-full mt-4 bg-gray-100 text-gray-700 py-2 rounded-lg hover:bg-gray-200 transition-colors font-medium text-sm">
+                        <i class="fas fa-plus mr-2"></i>
+                        Add Subject
+                    </button>
+                </div>
+            </div>
+
+        </main>
+        <!-- @END_COMPONENT: MainContent -->
+
+    </div>
+    <!-- @END_COMPONENT: MainApp -->
+
+    <!-- @COMPONENT: FloatingActionButton -->
+    <button class="fixed bottom-6 right-6 w-14 h-14 bg-primary-500 text-white rounded-full shadow-lg hover:bg-primary-600 hover:shadow-xl transition-all duration-300 hover:scale-110 z-30" id="fabButton">
+        <i class="fas fa-plus text-xl"></i>
+    </button>
+    <!-- @END_COMPONENT: FloatingActionButton -->
+
+    <!-- @COMPONENT: ModalOverlay (Hidden by default) -->
+    <div id="modalOverlay" class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 hidden opacity-0 transition-opacity duration-300">
+        <div class="flex items-center justify-center min-h-screen p-4">
+            <div class="bg-white rounded-xl shadow-2xl max-w-md w-full transform scale-95 transition-transform duration-300" id="modalContent">
+                <div class="p-6">
+                    <div class="flex items-center justify-between mb-4">
+                        <h3 class="text-lg font-semibold text-gray-900">Quick Actions</h3>
+                        <button class="text-gray-400 hover:text-gray-600" id="closeModal">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <button class="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+                            <i class="fas fa-upload text-primary-500 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">Upload File</p>
+                        </button>
+                        
+                        <button class="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+                            <i class="fas fa-camera text-secondary-500 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">OCR Scan</p>
+                        </button>
+                        
+                        <button class="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+                            <i class="fas fa-layer-group text-orange-500 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">New Flashcard</p>
+                        </button>
+                        
+                        <button class="p-4 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-center">
+                            <i class="fas fa-project-diagram text-purple-500 text-2xl mb-2"></i>
+                            <p class="text-sm font-medium text-gray-700">Mind Map</p>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ModalOverlay -->
+
+    <script>
+        (function() {
+            // Startup Animation
+            const startupScreen = document.getElementById('startupScreen');
+            const mainApp = document.getElementById('mainApp');
+
+            setTimeout(() => {
+                startupScreen.style.opacity = '0';
+                setTimeout(() => {
+                    startupScreen.style.display = 'none';
+                    mainApp.style.opacity = '1';
+                }, 1000);
+            }, 3000);
+
+            // Mobile menu toggle
+            const menuToggle = document.getElementById('menuToggle');
+            const sidebar = document.getElementById('sidebar');
+
+            menuToggle?.addEventListener('click', () => {
+                sidebar.classList.toggle('-translate-x-full');
+            });
+
+            // Theme toggle
+            const themeToggle = document.getElementById('themeToggle');
+            let isDarkMode = false;
+
+            themeToggle?.addEventListener('click', () => {
+                isDarkMode = !isDarkMode;
+                document.body.classList.toggle('dark', isDarkMode);
+                
+                const icon = themeToggle.querySelector('i');
+                const text = themeToggle.querySelector('span');
+                
+                if (isDarkMode) {
+                    icon.className = 'fas fa-sun w-5';
+                    text.textContent = 'Light Mode';
+                    document.body.style.background = 'linear-gradient(to bottom right, #1E293B, #0F172A)';
+                } else {
+                    icon.className = 'fas fa-moon w-5';
+                    text.textContent = 'Dark Mode';
+                    document.body.style.background = 'linear-gradient(to bottom right, #EEF2FF, #F3E8FF)';
+                }
+            });
+
+            // FAB and Modal
+            const fabButton = document.getElementById('fabButton');
+            const modalOverlay = document.getElementById('modalOverlay');
+            const modalContent = document.getElementById('modalContent');
+            const closeModal = document.getElementById('closeModal');
+
+            fabButton?.addEventListener('click', () => {
+                modalOverlay.classList.remove('hidden');
+                setTimeout(() => {
+                    modalOverlay.style.opacity = '1';
+                    modalContent.style.transform = 'scale(1)';
+                }, 10);
+            });
+
+            function hideModal() {
+                modalOverlay.style.opacity = '0';
+                modalContent.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    modalOverlay.classList.add('hidden');
+                }, 300);
+            }
+
+            closeModal?.addEventListener('click', hideModal);
+            modalOverlay?.addEventListener('click', (e) => {
+                if (e.target === modalOverlay) hideModal();
+            });
+
+            // Add some interactive hover effects
+            const cards = document.querySelectorAll('.hover\\:shadow-md');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', () => {
+                    card.style.transform = 'translateY(-2px)';
+                });
+                card.addEventListener('mouseleave', () => {
+                    card.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Simulate some live data updates
+            setTimeout(() => {
+                const progressElement = document.querySelector('[data-bind="studyProgress"]');
+                // TODO: Implement real-time progress updates from backend
+            }, 2000);
+
+            // TODO: Implement WebSocket connection for real-time updates
+            // TODO: Add file upload drag-and-drop functionality
+            // TODO: Integrate AI chat with OpenAI API
+            // TODO: Add flashcard flip animations
+            // TODO: Implement OCR scanning functionality
+            // TODO: Add mind map creation and editing
+            // TODO: Connect to backend API for data persistence
+
+        })();
+    </script>
+
+</body>
+</html>
