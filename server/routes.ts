@@ -5,7 +5,7 @@ import {
   insertDocumentSchema, insertFlashcardSchema, insertStudyPlanSchema,
   insertChatSessionSchema, insertMindMapSchema, insertSubjectSchema,
   insertActivitySchema
-} from "@shared/schema";
+} from "../shared/schema";
 import { upload, extractTextFromFile, deleteFile } from "./services/fileUpload";
 import { 
   summarizeText, generateFlashcards, explainConcept, 
@@ -26,7 +26,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: "No file uploaded" });
       }
 
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const extractedText = await extractTextFromFile(req.file.path, req.file.originalname);
       
       const documentData = insertDocumentSchema.parse({
@@ -81,7 +82,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/documents", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const documents = await storage.getDocumentsByUserId(userId);
       res.json(documents);
     } catch (error) {
@@ -101,11 +103,63 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete("/api/documents/:id", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
+      const document = await storage.getDocument(req.params.id);
+      if (!document) return res.status(404).json({ message: "Document not found" });
+      if (document.userId !== userId) return res.sendStatus(403);
+      // Clean up the uploaded file
+      const filePath = path.join(process.cwd(), 'uploads', document.filename);
+      deleteFile(filePath);
+      await storage.deleteDocument(req.params.id);
+      res.json({ message: "Document deleted" });
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.get("/api/documents/:id/flashcards", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
+      const { subject = 'General' } = req.query;
+      const document = await storage.getDocument(req.params.id);
+      if (!document) return res.status(404).json({ message: "Document not found" });
+      if (!document.extractedText) return res.status(400).json({ message: "Document has no extractable content" });
+
+      const flashcardsResult = await generateFlashcards(document.extractedText, subject as string);
+      const createdFlashcards = [];
+      for (const flashcardData of flashcardsResult.flashcards) {
+        const flashcard = await storage.createFlashcard({
+          userId,
+          documentId: document.id,
+          subject: subject as string,
+          front: flashcardData.front,
+          back: flashcardData.back,
+          difficulty: flashcardData.difficulty,
+        });
+        createdFlashcards.push(flashcard);
+      }
+      await storage.createActivity({
+        userId,
+        type: "flashcard",
+        description: `Generated ${createdFlashcards.length} flashcards from ${document.originalName}`,
+        relatedId: document.id,
+      });
+      res.json(createdFlashcards);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
   // Flashcards API
   app.post("/api/flashcards/generate", async (req, res) => {
     try {
       const { documentId, subject } = req.body;
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       
       const document = await storage.getDocument(documentId);
       if (!document) {
@@ -166,7 +220,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/flashcards", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const flashcards = await storage.getFlashcardsByUserId(userId);
       res.json(flashcards);
     } catch (error) {
@@ -176,7 +231,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/flashcards/due", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const flashcards = await storage.getFlashcardsDue(userId);
       res.json(flashcards);
     } catch (error) {
@@ -186,6 +242,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch("/api/flashcards/:id", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
       const updates = req.body;
       const flashcard = await storage.updateFlashcard(req.params.id, updates);
       res.json(flashcard);
@@ -198,7 +255,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/chat", async (req, res) => {
     try {
       const { message, sessionId, contextDocuments } = req.body;
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
 
       let session;
       if (sessionId) {
@@ -250,7 +308,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/chat/sessions", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const sessions = await storage.getChatSessionsByUserId(userId);
       res.json(sessions);
     } catch (error) {
@@ -262,7 +321,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/study-plans", async (req, res) => {
     try {
       const { subjects, deadline, level } = req.body;
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
 
       const planData = await createStudyPlan(subjects, new Date(deadline), level);
       
@@ -288,9 +348,59 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.patch("/api/study-plans/:id", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const updates = req.body;
+      const plan = await storage.updateStudyPlan(req.params.id, updates);
+      res.json(plan);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.delete("/api/study-plans/:id", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      // Mark as inactive instead of deleting
+      const plan = await storage.updateStudyPlan(req.params.id, { isActive: false });
+      res.json(plan);
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.delete("/api/mind-maps/:id", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
+      const mindMaps = await storage.getMindMapsByUserId(userId);
+      const map = mindMaps.find(m => m.id === req.params.id);
+      if (!map) return res.status(404).json({ message: "Mind map not found" });
+      await storage.updateMindMap(req.params.id, { data: {} as any }); // soft-delete placeholder
+      res.json({ message: "Mind map removed" });
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
+  app.delete("/api/flashcards/:id", async (req, res) => {
+    try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      // We don't have a hard delete for flashcards, update nextReview to far future to hide
+      const flashcard = await storage.updateFlashcard(req.params.id, {
+        nextReview: new Date('2099-12-31'),
+      });
+      res.json({ message: "Flashcard removed" });
+    } catch (error) {
+      res.status(500).json({ message: (error as Error).message });
+    }
+  });
+
   app.get("/api/study-plans", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const plans = await storage.getStudyPlansByUserId(userId);
       res.json(plans);
     } catch (error) {
@@ -302,7 +412,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/mind-maps", async (req, res) => {
     try {
       const { title, subject, topic } = req.body;
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
 
       const mindMapData = await generateMindMapData(topic, subject);
       
@@ -329,7 +440,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/mind-maps", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const mindMaps = await storage.getMindMapsByUserId(userId);
       res.json(mindMaps);
     } catch (error) {
@@ -341,7 +453,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/subjects", async (req, res) => {
     try {
       const subjectData = insertSubjectSchema.parse(req.body);
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       
       const subject = await storage.createSubject({
         ...subjectData,
@@ -356,7 +469,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get("/api/subjects", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const subjects = await storage.getSubjectsByUserId(userId);
       res.json(subjects);
     } catch (error) {
@@ -367,6 +481,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Explain Concept API
   app.post("/api/explain", async (req, res) => {
     try {
+      if (!req.isAuthenticated()) return res.sendStatus(401);
       const { concept, level } = req.body;
       const explanation = await explainConcept(concept, level);
       res.json(explanation);
@@ -378,7 +493,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Activities API
   app.get("/api/activities", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       const limit = parseInt(req.query.limit as string) || 10;
       const activities = await storage.getActivitiesByUserId(userId, limit);
       res.json(activities);
@@ -391,7 +507,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/explain-concept", async (req, res) => {
     try {
       const { concept, level = 'intermediate' } = req.body;
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       
       const explanation = await geminiExplainConcept(concept, level);
       
@@ -412,7 +529,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/analyze-image", async (req, res) => {
     try {
       const { documentId } = req.body;
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       
       const document = await storage.getDocument(documentId);
       if (!document || !document.fileType?.startsWith('image/')) {
@@ -439,7 +557,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/ai/generate-study-plan", async (req, res) => {
     try {
       const { subject, duration, goals } = req.body;
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       
       const planData = await geminiGenerateStudyPlan(subject, duration, goals);
       
@@ -472,13 +591,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Dashboard stats API
   app.get("/api/dashboard/stats", async (req, res) => {
     try {
-      const userId = "user1"; // TODO: Get from authentication
+      if (!req.isAuthenticated()) return res.sendStatus(401);
+      const userId = req.user!.id;
       
-      const [documents, flashcards, subjects, activities] = await Promise.all([
+      const [documents, flashcards, subjects, activities, totalChatActivities, todayActivities] = await Promise.all([
         storage.getDocumentsByUserId(userId),
         storage.getFlashcardsByUserId(userId),
         storage.getSubjectsByUserId(userId),
         storage.getActivitiesByUserId(userId, 5),
+        storage.getActivitiesCountByType(userId, 'chat'),
+        storage.getActivitiesTodayByUserId(userId),
       ]);
 
       const flashcardsDue = flashcards.filter(card => 
@@ -489,11 +611,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
         ? Math.round(subjects.reduce((sum, s) => sum + (s.progress || 0), 0) / subjects.length)
         : 0;
 
+      // Calculate dynamic study time from today's activities
+      let studyTimeToday = 0;
+      for (const act of todayActivities) {
+        if (act.type === 'chat') studyTimeToday += 5;
+        else if (act.type === 'flashcard') studyTimeToday += 10;
+        else if (act.type === 'study-plan') studyTimeToday += 20;
+        else if (act.type === 'upload') studyTimeToday += 10;
+        else if (act.type === 'mind-map') studyTimeToday += 15;
+      }
+
       res.json({
         studyProgress: totalProgress,
-        studyTimeToday: 154, // minutes - this would come from session tracking
+        studyTimeToday,
         flashcardsDue,
-        aiInteractions: activities.filter(a => a.type === 'chat').length,
+        aiInteractions: totalChatActivities,
         recentDocuments: documents.slice(0, 3),
         recentActivities: activities,
         subjects: subjects.map(s => ({

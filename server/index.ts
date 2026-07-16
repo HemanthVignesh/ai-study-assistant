@@ -1,10 +1,49 @@
+import "dotenv/config";
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
 import { setupVite, serveStatic, log } from "./vite";
+import { setupAuth } from "./auth";
+import rateLimit from "express-rate-limit";
 
 const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
+
+// Initialize authentication
+setupAuth(app);
+
+// Environment validation
+if (!process.env.OPENAI_API_KEY && !process.env.GEMINI_API_KEY) {
+  log("WARNING: Neither OPENAI_API_KEY nor GEMINI_API_KEY is set. AI features may fail.");
+}
+if (!process.env.DATABASE_URL) {
+  log("WARNING: DATABASE_URL is not set. Database connection may fail.");
+}
+
+// Rate limiting for API routes
+const apiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 100, // Limit each IP to 100 requests per `window` (here, per 15 minutes)
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many requests from this IP, please try again after 15 minutes" },
+});
+
+// Apply stricter rate limiting to AI routing
+const aiLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 30, // Limit each IP to 30 AI requests per hour
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { message: "Too many AI requests, please try again later" },
+});
+
+app.use("/api/", apiLimiter);
+app.use("/api/ai/", aiLimiter);
+app.use("/api/chat", aiLimiter);
+app.use("/api/flashcards/generate", aiLimiter);
+app.use("/api/mind-maps", aiLimiter);
+app.use("/api/explain", aiLimiter);
 
 app.use((req, res, next) => {
   const start = Date.now();
@@ -63,8 +102,7 @@ app.use((req, res, next) => {
   const port = parseInt(process.env.PORT || '5000', 10);
   server.listen({
     port,
-    host: "0.0.0.0",
-    reusePort: true,
+    host: "127.0.0.1",
   }, () => {
     log(`serving on port ${port}`);
   });

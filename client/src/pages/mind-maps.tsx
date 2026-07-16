@@ -38,6 +38,8 @@ export default function MindMaps() {
     queryKey: ["/api/mind-maps"],
   });
 
+  const activeMindMaps = mindMaps?.filter(m => m.data && m.data.central) || [];
+
   const createMapMutation = useMutation({
     mutationFn: async (mapData: { title: string; subject: string; topic: string }) => {
       const response = await fetch('/api/mind-maps', {
@@ -273,7 +275,7 @@ export default function MindMaps() {
         </Dialog>
       </div>
 
-      {!mindMaps || mindMaps.length === 0 ? (
+      {!activeMindMaps || activeMindMaps.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
             <i className="fas fa-project-diagram text-4xl text-gray-400 mb-4"></i>
@@ -292,7 +294,7 @@ export default function MindMaps() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {mindMaps.map((mindMap) => (
+          {activeMindMaps.map((mindMap) => (
             <Card key={mindMap.id} className="hover:shadow-md transition-shadow cursor-pointer group">
               <CardHeader>
                 <div className="flex items-start justify-between">

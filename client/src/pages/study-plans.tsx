@@ -39,6 +39,8 @@ export default function StudyPlans() {
     queryKey: ["/api/study-plans"],
   });
 
+  const activeStudyPlans = studyPlans?.filter(p => p.isActive) || [];
+
   const createPlanMutation = useMutation({
     mutationFn: async (planData: { subjects: string[]; deadline: string; level: string }) => {
       const response = await fetch('/api/study-plans', {
@@ -258,7 +260,7 @@ export default function StudyPlans() {
         </Dialog>
       </div>
 
-      {!studyPlans || studyPlans.length === 0 ? (
+      {!activeStudyPlans || activeStudyPlans.length === 0 ? (
         <Card>
           <CardContent className="p-12 text-center">
             <i className="fas fa-calendar-alt text-4xl text-gray-400 mb-4"></i>
@@ -277,7 +279,7 @@ export default function StudyPlans() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {studyPlans.map((plan) => (
+          {activeStudyPlans.map((plan) => (
             <Card key={plan.id} className="hover:shadow-md transition-shadow">
               <CardHeader>
                 <div className="flex items-center justify-between">

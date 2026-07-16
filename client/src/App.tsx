@@ -16,6 +16,9 @@ import MindMaps from "@/pages/mind-maps";
 import Progress from "@/pages/progress";
 import NotFound from "@/pages/not-found";
 import { useState, useEffect } from "react";
+import { AuthProvider, useAuth } from "@/hooks/use-auth";
+import AuthPage from "@/pages/auth-page";
+import { Loader2 } from "lucide-react";
 
 function Router() {
   return (
@@ -33,8 +36,9 @@ function Router() {
   );
 }
 
-function App() {
+function AppContent() {
   const [showStartup, setShowStartup] = useState(true);
+  const { user, isLoading } = useAuth();
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -44,25 +48,45 @@ function App() {
     return () => clearTimeout(timer);
   }, []);
 
+  if (showStartup) {
+    return <StartupScreen />;
+  }
+
+  if (isLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-primary-50 to-purple-50 dark:from-gray-900 dark:to-purple-900">
+        <Loader2 className="h-8 w-8 animate-spin text-primary-500" />
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <AuthPage />;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 to-purple-50 dark:from-gray-900 dark:to-purple-900">
+      <Sidebar />
+      <div className="lg:ml-64">
+        <Header />
+        <main className="pt-16 p-6">
+          <Router />
+        </main>
+      </div>
+    </div>
+  );
+}
+
+function App() {
   return (
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
-        <TooltipProvider>
-          <Toaster />
-          {showStartup ? (
-            <StartupScreen />
-          ) : (
-            <div className="min-h-screen bg-gradient-to-br from-primary-50 to-purple-50 dark:from-gray-900 dark:to-purple-900">
-              <Sidebar />
-              <div className="lg:ml-64">
-                <Header />
-                <main className="pt-16 p-6">
-                  <Router />
-                </main>
-              </div>
-            </div>
-          )}
-        </TooltipProvider>
+        <AuthProvider>
+          <TooltipProvider>
+            <Toaster />
+            <AppContent />
+          </TooltipProvider>
+        </AuthProvider>
       </ThemeProvider>
     </QueryClientProvider>
   );

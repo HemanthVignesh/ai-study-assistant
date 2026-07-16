@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -20,6 +20,7 @@ export function AiChatPanel() {
   ]);
   const [input, setInput] = useState("");
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const chatMutation = useMutation({
     mutationFn: async (message: string) => {
@@ -37,6 +38,8 @@ export function AiChatPanel() {
     },
     onSuccess: (data) => {
       setMessages(prev => [...prev, { role: 'assistant', content: data.response }]);
+      queryClient.invalidateQueries({ queryKey: ["/api/dashboard/stats"] });
+      queryClient.invalidateQueries({ queryKey: ["/api/activities"] });
     },
     onError: (error) => {
       toast({

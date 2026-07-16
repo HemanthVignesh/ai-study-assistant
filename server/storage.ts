@@ -4,9 +4,9 @@ import {
   type Flashcard, type InsertFlashcard, type StudyPlan, type InsertStudyPlan,
   type ChatSession, type InsertChatSession, type MindMap, type InsertMindMap,
   type Subject, type InsertSubject, type Activity, type InsertActivity
-} from "@shared/schema";
+} from "../shared/schema";
 import { db } from "./db";
-import { eq, desc, and } from "drizzle-orm";
+import { eq, desc, and, lte, gte, sql } from "drizzle-orm";
 
 export interface IStorage {
   // Users
@@ -19,6 +19,7 @@ export interface IStorage {
   getDocumentsByUserId(userId: string): Promise<Document[]>;
   getDocument(id: string): Promise<Document | undefined>;
   updateDocument(id: string, updates: Partial<Document>): Promise<Document>;
+  deleteDocument(id: string): Promise<void>;
 
   // Flashcards
   createFlashcard(flashcard: InsertFlashcard): Promise<Flashcard>;
@@ -49,6 +50,8 @@ export interface IStorage {
   // Activities
   createActivity(activity: InsertActivity): Promise<Activity>;
   getActivitiesByUserId(userId: string, limit?: number): Promise<Activity[]>;
+  getActivitiesTodayByUserId(userId: string): Promise<Activity[]>;
+  getActivitiesCountByType(userId: string, type: string): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -85,6 +88,10 @@ export class DatabaseStorage implements IStorage {
     return doc || undefined;
   }
 
+  async deleteDocument(id: string): Promise<void> {
+    await db.delete(documents).where(eq(documents.id, id));
+  }
+
   async updateDocument(id: string, updates: Partial<Document>): Promise<Document> {
     const [doc] = await db.update(documents)
       .set(updates)
@@ -110,7 +117,7 @@ export class DatabaseStorage implements IStorage {
       .where(
         and(
           eq(flashcards.userId, userId),
-          eq(flashcards.nextReview, new Date())
+          lte(flashcards.nextReview, new Date())
         )
       );
   }
@@ -214,6 +221,30 @@ export class DatabaseStorage implements IStorage {
       .where(eq(activities.userId, userId))
       .orderBy(desc(activities.createdAt))
       .limit(limit);
+  }
+
+  async getActivitiesTodayByUserId(userId: string): Promise<Activity[]> {
+    const startOfToday = new Date();
+    startOfToday.setHours(0, 0, 0, 0);
+    return await db.select().from(activities)
+      .where(
+        and(
+          eq(activities.userId, userId),
+          gte(activities.createdAt, startOfToday)
+        )
+      );
+  }
+
+  async getActivitiesCountByType(userId: string, type: string): Promise<number> {
+    const [result] = await db.select({ count: sql<number>`count(*)` })
+      .from(activities)
+      .where(
+        and(
+          eq(activities.userId, userId),
+          eq(activities.type, type)
+        )
+      );
+    return result ? Number(result.count) : 0;
   }
 }
 

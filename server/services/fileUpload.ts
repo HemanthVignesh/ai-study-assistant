@@ -1,6 +1,8 @@
 import multer from 'multer';
 import path from 'path';
 import fs from 'fs';
+import pdf from 'pdf-parse';
+import mammoth from 'mammoth';
 import { extractTextFromImage, isImageFile } from './ocr.js';
 
 // Create uploads directory if it doesn't exist
@@ -36,20 +38,29 @@ export const upload = multer({
 
 export async function extractTextFromFile(filePath: string, filename: string): Promise<string> {
   try {
+    const extension = path.extname(filename).toLowerCase();
+    
     if (await isImageFile(filename)) {
       const imageBuffer = fs.readFileSync(filePath);
       const ocrResult = await extractTextFromImage(imageBuffer);
       return ocrResult.text;
     }
     
-    // For other file types, you would implement PDF, DOCX parsing here
-    // For now, returning a placeholder for text files
-    if (filename.toLowerCase().endsWith('.txt')) {
+    if (extension === '.pdf') {
+      const dataBuffer = fs.readFileSync(filePath);
+      const data = await pdf(dataBuffer);
+      return data.text;
+    }
+    
+    if (extension === '.docx') {
+      const result = await mammoth.extractRawText({ path: filePath });
+      return result.value;
+    }
+    
+    if (extension === '.txt') {
       return fs.readFileSync(filePath, 'utf-8');
     }
     
-    // Placeholder for PDF and DOCX parsing
-    // You would use libraries like pdf-parse, mammoth, etc.
     return "Text extraction for this file type is not yet implemented.";
     
   } catch (error) {

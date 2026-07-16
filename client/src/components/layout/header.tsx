@@ -1,4 +1,7 @@
+import { useAuth } from "@/hooks/use-auth";
+
 export function Header() {
+  const { user } = useAuth();
   return (
     <header className="fixed top-0 left-0 lg:left-64 right-0 h-16 bg-white/80 dark:bg-gray-900/80 backdrop-blur-lg border-b border-gray-200 dark:border-gray-700 z-30">
       <div className="flex items-center justify-between h-full px-6">
@@ -31,7 +34,7 @@ export function Header() {
               alt="Profile" 
               className="w-8 h-8 rounded-full"
             />
-            <span className="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-300">Alex Johnson</span>
+            <span className="hidden md:block text-sm font-medium text-gray-700 dark:text-gray-300">{user?.username || "Guest"}</span>
           </div>
         </div>
       </div>

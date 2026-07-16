@@ -1,5 +1,6 @@
 import { Link, useLocation } from "wouter";
 import { useTheme } from "@/components/common/theme-provider";
+import { useAuth } from "@/hooks/use-auth";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 
@@ -16,6 +17,7 @@ const navigation = [
 export function Sidebar() {
   const [location] = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const { logoutMutation } = useAuth();
   const [isOpen, setIsOpen] = useState(false);
 
   return (
@@ -76,15 +78,24 @@ export function Sidebar() {
         <div className="absolute bottom-4 left-4 right-4 space-y-2">
           <button 
             onClick={toggleTheme}
-            className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 w-full transition-colors"
+            className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 w-full transition-colors cursor-pointer"
             data-testid="button-theme-toggle"
           >
             <i className={`fas ${theme === 'dark' ? 'fa-sun' : 'fa-moon'} w-5`}></i>
             <span>{theme === 'dark' ? 'Light Mode' : 'Dark Mode'}</span>
           </button>
-          <button className="flex items-center space-x-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300 w-full transition-colors">
-            <i className="fas fa-cog w-5"></i>
-            <span>Settings</span>
+          <button 
+            onClick={() => logoutMutation.mutate()}
+            disabled={logoutMutation.isPending}
+            className="flex items-center space-x-3 p-3 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/20 text-red-600 dark:text-red-400 w-full transition-colors font-medium cursor-pointer"
+            data-testid="button-logout"
+          >
+            {logoutMutation.isPending ? (
+              <i className="fas fa-spinner fa-spin w-5"></i>
+            ) : (
+              <i className="fas fa-sign-out-alt w-5"></i>
+            )}
+            <span>Logout</span>
           </button>
         </div>
       </div>

@@ -6,11 +6,9 @@ export interface OCRResult {
 }
 
 export async function extractTextFromImage(imageBuffer: Buffer): Promise<OCRResult> {
-  const worker = await createWorker();
+  const worker = await createWorker('eng');
   
   try {
-    await worker.loadLanguage('eng');
-    await worker.initialize('eng');
     
     const { data: { text, confidence } } = await worker.recognize(imageBuffer);
     

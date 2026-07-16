@@ -75,28 +75,61 @@ export function StatsCards() {
     },
   ];
 
+  const getColorClasses = (color: string) => {
+    switch (color) {
+      case 'primary':
+        return {
+          bg: 'bg-primary-100 dark:bg-primary-900/20',
+          text: 'text-primary-600 dark:text-primary-400'
+        };
+      case 'secondary':
+        return {
+          bg: 'bg-purple-100 dark:bg-purple-900/20',
+          text: 'text-purple-600 dark:text-purple-400'
+        };
+      case 'orange':
+        return {
+          bg: 'bg-orange-100 dark:bg-orange-900/20',
+          text: 'text-orange-600 dark:text-orange-400'
+        };
+      case 'emerald':
+        return {
+          bg: 'bg-emerald-100 dark:bg-emerald-900/20',
+          text: 'text-emerald-600 dark:text-emerald-400'
+        };
+      default:
+        return {
+          bg: 'bg-gray-100 dark:bg-gray-900/20',
+          text: 'text-gray-600 dark:text-gray-400'
+        };
+    }
+  };
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-      {cards.map((card, index) => (
-        <Card key={index} className="hover:shadow-md transition-shadow">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between mb-4">
-              <div className={`w-12 h-12 bg-${card.color}-100 dark:bg-${card.color}-900/20 rounded-lg flex items-center justify-center`}>
-                <i className={`${card.icon} text-${card.color}-600 dark:text-${card.color}-400 text-xl`}></i>
+      {cards.map((card, index) => {
+        const colorClasses = getColorClasses(card.color);
+        return (
+          <Card key={index} className="hover:shadow-md transition-shadow">
+            <CardContent className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className={`w-12 h-12 ${colorClasses.bg} rounded-lg flex items-center justify-center`}>
+                  <i className={`${card.icon} ${colorClasses.text} text-xl`}></i>
+                </div>
+                <span className={`text-sm font-medium ${colorClasses.text}`}>
+                  {card.change}
+                </span>
               </div>
-              <span className={`text-sm font-medium text-${card.color}-600 dark:text-${card.color}-400`}>
-                {card.change}
-              </span>
-            </div>
-            <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
-              {card.title}
-            </h3>
-            <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid={`text-${card.title.toLowerCase().replace(' ', '-')}`}>
-              {card.value}
-            </p>
-          </CardContent>
-        </Card>
-      ))}
+              <h3 className="text-sm font-medium text-gray-600 dark:text-gray-400 mb-1">
+                {card.title}
+              </h3>
+              <p className="text-2xl font-bold text-gray-900 dark:text-white" data-testid={`text-${card.title.toLowerCase().replace(' ', '-')}`}>
+                {card.value}
+              </p>
+            </CardContent>
+          </Card>
+        );
+      })}
     </div>
   );
 }
